@@ -69,7 +69,7 @@
 <body>
 <main>
   <h1>HWPX 표 잘림 사전점검</h1>
-  <p class="lead">AI로 채운 한글(HWPX) 서식을 한글에서 열기 전에, 표가 잘리거나 파일이 안 열릴 신호부터 봅니다.</p>
+  <p class="lead">AI로 채운 한글(HWPX) 서식을 한글에서 열기 전에, 표가 잘릴 위험과 문서 구조의 오류를 확인합니다.</p>
 
   <div class="privacy"><b>파일은 밖으로 나가지 않습니다.</b><span>이 페이지는 고른 파일을 지금 쓰는 브라우저 안에서만 읽습니다. 서버로 올리지 않고, 결과를 따로 저장하지도 않습니다.</span></div>
 
@@ -79,8 +79,12 @@
   </div>
   <input id="file" type="file" accept=".hwpx" multiple class="hidden">
 
+  <div class="row">
+    <button id="compare" class="btn">데이터 85행으로 만든 표 비교하기</button>
+    <span>두 표 모두 제목 행 1개와 데이터 85행으로 구성했습니다. ‘쪽 경계에서’ 설정만 다릅니다.</span>
+  </div>
   <div class="samples" aria-label="예시 파일로 먼저 해보기">
-    <span style="display:inline-flex;align-items:center;font-size:14px;color:var(--sub)">예시로 먼저 해보기:</span>
+    <span style="display:inline-flex;align-items:center;font-size:14px;color:var(--sub)">예시 파일</span>
     <button class="ghost" data-sample="01_짧은표_정상.hwpx">짧은 표</button>
     <button class="ghost" data-sample="02_글자처럼취급_긴표.hwpx">글자처럼 취급 + 긴 칸</button>
     <button class="ghost" data-sample="03_행단위나눔_긴행.hwpx">행 단위 나눔 + 긴 행</button>
@@ -89,6 +93,13 @@
   </div>
 
   <div id="status" aria-live="polite"></div>
+  <div id="compareOutput" class="hidden">
+    <p>한글 2024로 출력한 두 파일에서 마지막으로 보이는 행을 비교해 보세요.</p>
+    <div class="row">
+      <a href="examples/hancom-2024/rows.pdf#page=3" target="_blank" rel="noopener">셀 단위로 나눔 · 3쪽 PDF</a>
+      <a href="examples/hancom-2024/nosplit.pdf#page=2" target="_blank" rel="noopener">나누지 않음 · 2쪽 PDF</a>
+    </div>
+  </div>
   <div id="results"></div>
 
   <section id="report" class="hidden">
@@ -105,13 +116,12 @@
       <div class="row"><label for="hv">한글 버전</label>
         <select id="hv"><option value="">고르기</option><option>한글 2024</option><option>한글 2022</option><option>한글 2020</option><option>한컴독스(웹)</option><option>그 밖</option></select></div>
       <div class="row"><label for="tool">파일을 만든 방법</label>
-        <select id="tool"><option value="">고르기</option><option>ChatGPT</option><option>Claude</option><option>hwpx-mcp 계열</option><option>python-hwpx 직접</option><option>그 밖의 코드·도구</option><option>사람이 한글에서 직접</option></select></div>
+        <select id="tool"><option value="">고르기</option><option>ChatGPT</option><option>Claude</option><option>Kordoc (코닥)</option><option>hwpx-mcp 계열</option><option>python-hwpx 직접</option><option>그 밖의 코드·도구</option><option>사람이 한글에서 직접</option></select></div>
       <div class="row"><label for="memo">한 줄 메모(선택)</label><input id="memo" type="text" maxlength="200" placeholder="예: 3쪽 표 아래가 잘림"></div>
-      <p class="where" style="font-size:14px;color:var(--sub);margin-top:10px">보내기를 누르면 아래 내용만 담긴 창이 열립니다. 파일 이름, 본문, 그림은 담지 않습니다. 보낼지 말지는 열린 창에서 직접 정하세요.</p>
+      <p class="where" style="font-size:14px;color:var(--sub);margin-top:10px">GitHub에 공개할 내용을 먼저 확인하세요. 파일 이름과 본문, 그림은 자동으로 넣지 않습니다. 메모에 개인정보를 적지 마세요.</p>
       <pre class="send" id="sendPreview"></pre>
       <div class="row">
-        <a id="sendGh" class="btn" target="_blank" rel="noopener">GitHub 이슈로 보내기</a>
-        <a id="sendMail" class="btn ghost">메일로 보내기</a>
+        <a id="sendGh" class="btn" target="_blank" rel="noopener">GitHub 이슈 작성 창 열기</a>
       </div>
     </fieldset>
   </section>
@@ -127,10 +137,10 @@
     </tbody>
   </table>
 
-  <div class="honest"><b>정직하게 말씀드리면</b><br>이 점검은 한글로 문서를 열거나 그려 보지 않습니다. 파일 속 설정값과 글자 수로 높이를 어림할 뿐이라, 경고가 있어도 정상일 수 있고 경고가 없어도 깨질 수 있습니다. 제출 전에는 반드시 한글에서 표 끝, 쪽수, 서명 위치를 직접 확인하세요.</div>
+  <div class="honest">이 점검은 한글로 문서를 열거나 그려 보지 않습니다. 파일 속 설정값과 글자 수로 높이를 어림할 뿐이라, 경고가 있어도 정상일 수 있고 경고가 없어도 깨질 수 있습니다. 제출 전에는 반드시 한글에서 표 끝, 쪽수, 서명 위치를 직접 확인하세요.</div>
 
   <footer>
-    만든 사람: 유병웅 (Woong Works) · <a href="https://github.com/ByungwoongYoo/hwpx-precheck">소스 보기</a> · <a href="mailto:yoonge3@gmail.com">yoonge3@gmail.com</a><br>
+    유병웅 (Woong Works) · <a href="https://github.com/ByungwoongYoo/hwpx-precheck">소스 보기</a><br>
     한컴오피스·한글은 한글과컴퓨터의 상표이며, 이 도구는 한글과컴퓨터와 관계가 없습니다.
   </footer>
 </main>
@@ -139,12 +149,14 @@
 (function(){
 "use strict";
 const REPO_ISSUE = "https://github.com/ByungwoongYoo/hwpx-precheck/issues/new";
-const MAIL = "yoonge3@gmail.com";
-const HU_PER_MM = 7200/25.4;
 const $ = s => document.querySelector(s);
 const drop = $("#drop"), fileIn = $("#file"), statusEl = $("#status"), resultsEl = $("#results");
 let lastRun = null;
 
+// BEGIN embedded engine
+function createChecker(parser, showCellText){
+"use strict";
+const HU_PER_MM = 7200/25.4;
 /* ---------- ZIP (read only) ---------- */
 function u16(d,o){return d[o]|(d[o+1]<<8)}
 function u32(d,o){return (d[o]|(d[o+1]<<8)|(d[o+2]<<16)|(d[o+3]<<24))>>>0}
@@ -185,7 +197,6 @@ async function readZip(buf){
 }
 
 /* ---------- XML helpers ---------- */
-const parser = new DOMParser();
 function parseXml(t,name){
   const doc=parser.parseFromString(t,"application/xml");
   if(doc.getElementsByTagName("parsererror").length) throw new Error(name+" XML을 읽지 못했습니다.");
@@ -300,6 +311,7 @@ async function checkFile(file){
       where:"Contents/header.xml"});
   } else st=readStyles(parseXml(htxt,"header.xml"));
   const secFiles=zip.names.filter(n=>/^Contents\/section\d+\.xml$/.test(n)).sort((a,b)=>parseInt(a.match(/\d+/)[0])-parseInt(b.match(/\d+/)[0]));
+  if (!secFiles.length) throw new Error("본문 섹션이 없는 파일입니다.");
   // S1
   let hpfSecs=null;
   const hpf=await zip.text("Contents/content.hpf");
@@ -324,7 +336,7 @@ async function checkFile(file){
       tcount++; tables++;
       const nestedIn=(()=>{let e=tbl.parentElement;while(e){if(e.localName==="tbl")return true;e=e.parentElement;}return false;})();
       const info=tableInfo(tbl,st);
-      const loc=`섹션 ${si+1} · 문서에서 ${tcount}번째 표${nestedIn?"(표 안의 표)":""} · ${info.rowCount}행 · 첫 칸 “${(info.firstText||"(빈 칸)").slice(0,24)}${(info.firstText||"").length>24?"…":""}”`;
+      const loc=`섹션 ${si+1} · 문서에서 ${tcount}번째 표${nestedIn?"(표 안의 표)":""} · ${info.rowCount}행` + (showCellText ? ` · 첫 칸 “${(info.firstText||"(빈 칸)").slice(0,24)}${(info.firstText||"").length>24?"…":""}”` : "");
       const H=mm(info.height), B=mm(body), R=mm(info.maxRow);
       const sizeTxt=`추정 높이 약 ${Math.round(H)}mm, 본문 영역 높이 약 ${Math.round(B)}mm`;
       if(info.treatAsChar && info.height>body*0.95){
@@ -346,6 +358,10 @@ async function checkFile(file){
   }
   return {name:file.name,findings,tables,sections:secFiles.length};
 }
+return checkFile;
+}
+// END embedded engine
+const checkFile=createChecker(new DOMParser(), true);
 
 /* ---------- render ---------- */
 function tidy(t){return String(t).replace(/‘([^’]{1,14})’/g,(m,x)=>"‘"+x.replace(/ /g,"\u00a0")+"’").replace(/’(?=[가-힣])/g,"’\u2060");}
@@ -371,19 +387,24 @@ function render(runs){
     } else {
       resultsEl.append(el("div",{class:"summary ok"},`검사한 규칙에서 이상을 찾지 못했습니다 · 표 ${r.tables}개 · 섹션 ${r.sections}개`));
     }
-    resultsEl.append(el("div",{class:"honest"},"한글 2024에서 직접 열거나 그려 보지 않았습니다. 경고가 있어도 정상일 수 있고, 경고가 없어도 깨질 수 있습니다. 제출 전에는 한글에서 표 끝, 쪽수, 서명 위치를 직접 확인하세요."));
   }
+  resultsEl.append(el("div",{class:"honest"},"표 높이는 추정값입니다. 제출 전에는 한글에서 표 끝, 쪽수, 서명 위치를 직접 확인하세요."));
   lastRun=runs;
   $("#report").classList.toggle("hidden",!runs.some(r=>!r.error));
   updateSend();
 }
-async function handle(files){
+let currentRun=0;
+async function handle(files, demo=false){
+  const run=++currentRun;
+  $("#compareOutput").classList.add("hidden");
   files=[...files].filter(Boolean); if(!files.length) return;
   statusEl.textContent="읽는 중…";
   const runs=[];
   for(const f of files){
     try{ runs.push(await checkFile(f)); }catch(e){ runs.push({name:f.name,error:e.message||String(e)}); }
   }
+  if(run!==currentRun) return;
+  $("#compareOutput").classList.toggle("hidden", !demo);
   statusEl.textContent=`${files.length}개 파일을 점검했습니다. 파일은 이 브라우저 밖으로 나가지 않았습니다.`;
   render(runs);
 }
@@ -402,7 +423,7 @@ function summaryText(){
     `한글 버전: ${$("#hv").value||"(고르지 않음)"}`,
     `만든 방법: ${$("#tool").value||"(고르지 않음)"}`,
     memo?`메모: ${memo}`:null,
-    `점검기 버전: 2026-11-25`
+    `점검기 버전: 0.2.0`
   ].filter(Boolean).join("\n")};
 }
 function updateSend(){
@@ -410,7 +431,6 @@ function updateSend(){
   $("#sendPreview").textContent=s.text;
   const title=`[한글 결과] ${s.res}`;
   $("#sendGh").href=REPO_ISSUE+"?labels=hangul-result&title="+encodeURIComponent(title)+"&body="+encodeURIComponent(s.text);
-  $("#sendMail").href="mailto:"+MAIL+"?subject="+encodeURIComponent("HWPX 사전점검 "+title)+"&body="+encodeURIComponent(s.text);
 }
 for(const x of ["#hv","#tool","#memo"]) $(x).addEventListener("input",updateSend);
 $("#resultOpts").addEventListener("change",updateSend);
@@ -422,16 +442,33 @@ fileIn.addEventListener("change",()=>{handle(fileIn.files);fileIn.value="";});
 drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over");});
 drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
 drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");handle(e.dataTransfer.files);});
+async function compareTables(){
+  const run=++currentRun;
+  statusEl.textContent="두 예시 파일을 불러오는 중…";
+  try{
+    const files=await Promise.all(["rows","nosplit"].map(async(key,i)=>{
+      const response=await fetch("examples/hancom-2024/"+key+".hwpx");
+      if(!response.ok) throw new Error();
+      return new File([await response.blob()],i ? "nosplit.hwpx · 나누지 않음" : "rows.hwpx · 셀 단위로 나눔");
+    }));
+    if(run===currentRun) await handle(files,true);
+  }catch{
+    if(run===currentRun) statusEl.textContent="예시를 불러오지 못했습니다. 내려받은 폴더에서는 examples/hancom-2024의 rows.hwpx와 nosplit.hwpx를 함께 골라 주세요.";
+  }
+}
+$("#compare").addEventListener("click",compareTables);
+if(new URLSearchParams(location.search).get("demo")==="kordoc") compareTables();
 for(const b of document.querySelectorAll("[data-sample]")){
   b.addEventListener("click",async()=>{
+    const run=++currentRun;
     const name=b.getAttribute("data-sample");
     try{
       statusEl.textContent="예시 파일을 불러오는 중…";
       let blob;
       if(window.__SAMPLES&&window.__SAMPLES[name]){ const bin=atob(window.__SAMPLES[name]); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); blob=new Blob([u]); }
       else { const resp=await fetch("samples/"+encodeURIComponent(name)); if(!resp.ok) throw new Error("예시 파일을 불러오지 못했습니다."); blob=await resp.blob(); }
-      await handle([new File([blob],name)]);
-    }catch(e){ statusEl.textContent=e.message; }
+      if(run===currentRun) await handle([new File([blob],name)]);
+    }catch(e){ if(run===currentRun) statusEl.textContent=e.message; }
   });
 }
 updateSend();

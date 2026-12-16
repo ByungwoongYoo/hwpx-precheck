@@ -1,0 +1,26 @@
+{
+  "name": "hwpx-precheck",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Check HWPX table pagination after Kordoc generates or edits a document.",
+  "license": "MIT",
+  "main": "index.cjs",
+  "bin": {
+    "hwpx-precheck": "bin/hwpx-precheck.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "embed": "node scripts/embed.cjs",
+    "test": "node scripts/embed.cjs --check && node --test test/integration.test.cjs",
+    "demo": "node examples/demo.cjs"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "0.9.12",
+    "kordoc": "4.25.92"
+  },
+  "devDependencies": {
+    "jszip": "3.10.1"
+  }
+}
